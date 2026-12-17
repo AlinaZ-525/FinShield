@@ -1,57 +1,54 @@
+# Минимальная версия CMake
 cmake_minimum_required(VERSION 3.16)
 
-project(FinShield LANGUAGES CXX)
+# Название проекта и язык программирования
+project(FinShield VERSION 1.1 LANGUAGES CXX)
+
+# СТАНДАРТ ЯЗЫКА
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# ПОДКЛЮЧЕНИЕ OPENSSL
 
 find_package(OpenSSL REQUIRED COMPONENTS Crypto)
 
+# СБОРКА ОСНОВНОГО ЯДРА
+
 add_executable(finshield_core core.cpp)
 
-target_link_libraries(
-    finshield_core PRIVATE OpenSSL::Crypto
+target_link_libraries(finshield_core PRIVATE OpenSSL::Crypto)
+
+# Включение предупреждений компилятора
+target_compile_options(finshield_core PRIVATE
+    -Wall
+    -Wextra
+    -Wpedantic
 )
+
+# АВТОМАТИЧЕСКОЕ ТЕСТИРОВАНИЕ
 
 include(CTest)
 
 if(BUILD_TESTING)
 
+    # Создание исполняемого файла тестов
     add_executable(finshield_tests test_core.cpp)
 
-    target_link_libraries(
-        finshield_tests PRIVATE OpenSSL::Crypto
+    # Подключение криптографической библиотеки
+    target_link_libraries(finshield_tests PRIVATE OpenSSL::Crypto)
+
+    target_compile_options(finshield_tests PRIVATE
+        -Wall
+        -Wextra
+        -Wpedantic
     )
 
+    # Регистрация автоматических тестов
     add_test(
         NAME FinShieldTests
         COMMAND finshield_tests
     )
-
-endif()
-
-if(MSVC)
-
-    target_compile_options(
-        finshield_core PRIVATE /W4 /utf-8
-    )
-
-    if(BUILD_TESTING)
-        target_compile_options(
-            finshield_tests PRIVATE /W4 /utf-8
-        )
-    endif()
-
-else()
-
-    target_compile_options(
-        finshield_core PRIVATE -Wall -Wextra -Wpedantic
-    )
-
-    if(BUILD_TESTING)
-        target_compile_options(
-            finshield_tests PRIVATE -Wall -Wextra -Wpedantic
-        )
-    endif()
 
 endif()
